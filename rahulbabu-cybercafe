@@ -1,0 +1,144 @@
+// RahulBabu_CyberCafe_Website.jsx // Updated with address, phone, and email
+
+import React, { useState, useEffect, useRef } from "react";
+
+export default function RahulBabuWebsite() { const [route, setRoute] = useState("home"); const [appointments, setAppointments] = useState([]);
+
+useEffect(() => { const raw = localStorage.getItem("rahulbabu_appointments"); if (raw) setAppointments(JSON.parse(raw)); }, []);
+
+function saveAppointment(appt) { const next = [appt, ...appointments]; setAppointments(next); localStorage.setItem("rahulbabu_appointments", JSON.stringify(next)); }
+
+return ( <div className="min-h-screen bg-slate-50 text-slate-900"> <header className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 shadow-md"> <div className="max-w-5xl mx-auto flex items-center justify-between"> <div> <h1 className="text-2xl font-extrabold">Rahul Babu Cyber Cafe</h1> <div className="text-sm opacity-90">Rahul Babu CSC Centre</div> </div> <nav className="space-x-3"> <button onClick={() => setRoute("home")} className={navBtn(route === "home")}>Home</button> <button onClick={() => setRoute("services")} className={navBtn(route === "services")}>Services</button> <button onClick={() => setRoute("book")} className={navBtn(route === "book")}>Book Appointment</button> <button onClick={() => setRoute("contact")} className={navBtn(route === "contact")}>Contact</button> <button onClick={() => setRoute("admin")} className={navBtn(route === "admin")}>Admin</button> </nav> </div> </header>
+
+<main className="max-w-5xl mx-auto p-6">
+    {route === "home" && <HomeSection onBook={() => setRoute("book")} />}
+    {route === "services" && <ServicesSection />}
+    {route === "book" && <BookingSection onSubmit={saveAppointment} />}
+    {route === "contact" && <ContactSection />}
+    {route === "admin" && <AdminSection appointments={appointments} setAppointments={setAppointments} />}
+  </main>
+
+  <footer className="bg-white border-t p-4 mt-8">
+    <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center">
+      <div>
+        <strong>Rahul Babu Cyber Cafe / CSC Centre</strong>
+        <div className="text-sm">At-Ainli Joropada, Po-Uchhala, Dist-Kalahandi, Odisha</div>
+        <div className="text-sm">Phone: 7735745245, 7327899602</div>
+        <div className="text-sm">Email: rbag4455@gmail.com</div>
+      </div>
+      <div className="text-sm opacity-80 mt-4 md:mt-0">© {new Date().getFullYear()} Rahul Babu Cyber Cafe</div>
+    </div>
+  </footer>
+</div>
+
+); }
+
+function navBtn(active) { return px-3 py-2 rounded-md font-medium ${active ? "bg-white/20" : "hover:bg-white/10"}; }
+
+function HomeSection({ onBook }) { return ( <section className="bg-white rounded-2xl p-6 shadow-sm"> <div className="grid md:grid-cols-2 gap-6 items-center"> <div> <h2 className="text-3xl font-bold mb-2">Rahul Babu Cyber Cafe</h2> <p className="mb-4">Aapke digital seva center — AEPS, Money Withdrawal, Online Form Filling, Aadhaar sewa aur bahut kuchh.</p> <ul className="list-disc pl-5 space-y-1 text-sm"> <li>AEPS / Bank Withdrawal</li> <li>Online Form Fill-up (Government/Private)</li> <li>Digitial KYC, Passport/SSC form help</li> <li>Printing, Scanning, Typing (Odia/English)</li> </ul>
+
+<div className="mt-6">
+        <button onClick={onBook} className="px-4 py-2 rounded-lg bg-indigo-600 text-white">Book Appointment</button>
+      </div>
+    </div>
+    <div className="p-4 bg-slate-50 rounded-lg">
+      <h3 className="font-semibold mb-2">Working Hours</h3>
+      <div>Mon - Sat: 9:30 AM - 7:30 PM</div>
+      <div>Sun: Closed / By appointment</div>
+    </div>
+  </div>
+</section>
+
+); }
+
+function ServicesSection() { const services = [ { id: "aeps", name: "AEPS / Money Withdrawal", desc: "Bank withdrawals via Aadhaar/Bank API (service fee apply)" }, { id: "forms", name: "Online Form Filling", desc: "Government / College / Job forms filling help" }, { id: "kyc", name: "Digital KYC / e-KYC", desc: "Aadhaar authentication / e-KYC support" }, { id: "printing", name: "Printing & Scanning", desc: "Documents, certificates, photos" }, { id: "typing", name: "Typing (Odia / English)", desc: "Resume, applications, certificates typing" }, ];
+
+return ( <section className="bg-white rounded-2xl p-6 shadow-sm"> <h2 className="text-2xl font-bold mb-4">Our Services</h2> <div className="grid md:grid-cols-2 gap-4"> {services.map((s) => ( <div key={s.id} className="border p-4 rounded-lg"> <h3 className="font-semibold">{s.name}</h3> <p className="text-sm opacity-80 mt-1">{s.desc}</p> </div> ))} </div> </section> ); }
+
+function BookingSection({ onSubmit }) { const [form, setForm] = useState({ name: "", phone: "", service: "aeps", date: "", time: "", notes: "" }); const [fileName, setFileName] = useState(null); const fileRef = useRef(null); const [success, setSuccess] = useState(null);
+
+function handleChange(e) { const { name, value } = e.target; setForm((p) => ({ ...p, [name]: value })); }
+
+function handleFile(e) { const f = e.target.files?.[0]; if (f) { setFileName(f.name); } else setFileName(null); }
+
+function handleSubmit(e) { e.preventDefault(); if (!form.name || !form.phone || !form.date || !form.time) { setSuccess({ ok: false, message: "Kripya name, phone, date aur time bharain." }); return; } const id = "APT_" + Date.now(); const appt = { id, ...form, fileName, createdAt: new Date().toISOString() }; onSubmit(appt); setSuccess({ ok: true, message: "Appointment saved! (Local preview)." }); setForm({ name: "", phone: "", service: "aeps", date: "", time: "", notes: "" }); setFileName(null); if (fileRef.current) fileRef.current.value = null; }
+
+return ( <section className="bg-white rounded-2xl p-6 shadow-sm"> <h2 className="text-2xl font-bold mb-3">Book Appointment / Online Service</h2> <form onSubmit={handleSubmit} className="space-y-4"> <div className="grid md:grid-cols-2 gap-3"> <div> <label className="block text-sm">Naam</label> <input name="name" value={form.name} onChange={handleChange} className="mt-1 w-full p-2 border rounded" placeholder="Aapka naam" /> </div> <div> <label className="block text-sm">Phone</label> <input name="phone" value={form.phone} onChange={handleChange} className="mt-1 w-full p-2 border rounded" placeholder="Mobile number" /> </div> </div>
+
+<div className="grid md:grid-cols-3 gap-3">
+      <div>
+        <label className="block text-sm">Service</label>
+        <select name="service" value={form.service} onChange={handleChange} className="mt-1 w-full p-2 border rounded">
+          <option value="aeps">AEPS / Money Withdrawal</option>
+          <option value="forms">Online Form Fill-up</option>
+          <option value="kyc">Digital KYC</option>
+          <option value="printing">Printing / Scanning</option>
+          <option value="typing">Typing Service</option>
+        </select>
+      </div>
+      <div>
+        <label className="block text-sm">Date</label>
+        <input type="date" name="date" value={form.date} onChange={handleChange} className="mt-1 w-full p-2 border rounded" />
+      </div>
+      <div>
+        <label className="block text-sm">Time</label>
+        <input type="time" name="time" value={form.time} onChange={handleChange} className="mt-1 w-full p-2 border rounded" />
+      </div>
+    </div>
+
+    <div>
+      <label className="block text-sm">ID Proof (photo) - optional</label>
+      <input type="file" ref={fileRef} onChange={handleFile} accept="image/*,application/pdf" className="mt-1" />
+      {fileName && <div className="text-sm mt-1">Selected: {fileName}</div>}
+    </div>
+
+    <div>
+      <label className="block text-sm">Notes / Extra</label>
+      <textarea name="notes" value={form.notes} onChange={handleChange} className="mt-1 w-full p-2 border rounded" rows={3} placeholder="Kuchh note likhiye..."></textarea>
+    </div>
+
+    <div className="flex items-center gap-3">
+      <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white">Submit</button>
+      <button type="button" onClick={() => { setForm({ name: "", phone: "", service: "aeps", date: "", time: "", notes: "" }); setFileName(null); if (fileRef.current) fileRef.current.value = null; }} className="px-4 py-2 rounded-lg border">Clear</button>
+      {success && <div className={`text-sm ${success.ok ? "text-green-600" : "text-red-600"}`}>{success.message}</div>}
+    </div>
+
+    <div className="text-xs opacity-80">Note: Demo mode — appointment stored in your browser. Production integration needed for real bookings & notifications.</div>
+  </form>
+</section>
+
+); }
+
+function ContactSection() { return ( <section className="bg-white rounded-2xl p-6 shadow-sm"> <h2 className="text-2xl font-bold mb-3">Contact / Location</h2> <div className="grid md:grid-cols-2 gap-4"> <div> <p><strong>Rahul Babu Cyber Cafe / CSC Centre</strong></p> <p className="mt-2">Address: At-Ainli Joropada, Po-Uchhala, Dist-Kalahandi, Odisha</p> <p className="mt-2">Phone: 7735745245, 7327899602</p> <p className="mt-2">Email: rbag4455@gmail.com</p> </div> <div> <h3 className="font-semibold">Map</h3> <div className="mt-2 bg-slate-100 h-40 flex items-center justify-center rounded">Map placeholder (embed Google Maps iframe here)</div> </div> </div> </section> ); }
+
+function AdminSection({ appointments, setAppointments }) { function clearAll() { if (!confirm("Clear all stored appointments?")) return; setAppointments([]); localStorage.removeItem("rahulbabu_appointments"); }
+
+function exportJSON() { const dataStr = JSON.stringify(appointments, null, 2); const blob = new Blob([dataStr], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = rahulbabu_appointments_${Date.now()}.json; a.click(); URL.revokeObjectURL(url); }
+
+return ( <section className="bg-white rounded-2xl p-6 shadow-sm"> <div className="flex justify-between items-center mb-4"> <h2 className="text-2xl font-bold">Admin — Appointments</h2> <div className="space-x-2"> <button onClick={exportJSON} className="px-3 py-2 border rounded">Export JSON</button> <button onClick={clearAll} className="px-3 py-2 bg-red-600 text-white rounded">Clear All</button> </div> </div>
+
+{appointments.length === 0 && <div className="text-sm opacity-80">No appointments yet.</div>}
+
+  <div className="space-y-3">
+    {appointments.map((a) => (
+      <div key={a.id} className="p-3 border rounded">
+        <div className="flex justify-between">
+          <div>
+            <div className="font-semibold">{a.name} — {a.phone}</div>
+            <div className="text-sm opacity-80">{toNice(a.date)} {a.time} • {niceService(a.service)}</div>
+          </div>
+          <div className="text-xs opacity-70">{new Date(a.createdAt).toLocaleString()}</div>
+        </div>
+        {a.notes && <div className="mt-2 text-sm">Notes: {a.notes}</div>}
+        {a.fileName && <div className="mt-2 text-sm">Uploaded: {a.fileName} (stored locally only)</div>}
+      </div>
+    ))}
+  </div>
+</section>
+
+); }
+
+function niceService(key) { const map = { aeps: "AEPS / Withdrawal", forms: "Form Fill-up", kyc: "Digital KYC", printing: "Printing", typing: "Typing" }; return map[key] || key; }
+
+function toNice(dateStr) { if (!dateStr) return ""; try { const d = new Date(dateStr + "T00:00:00"); return d.toLocaleDateString(); } catch (e) { return dateStr; } }
+
